@@ -1,0 +1,169 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { encryptionSchema, type Encryption } from "./encryption.js";
+import { flowTransitEncryptionSchema, type FlowTransitEncryption } from "./flow-transit-encryption.js";
+import {
+  mediaStreamOutputConfigurationRequestSchema,
+  type MediaStreamOutputConfigurationRequest,
+} from "./media-stream-output-configuration-request.js";
+import {
+  ndiOutputTimecodeSourceAddOutputRequestSchema,
+  type NdiOutputTimecodeSourceAddOutputRequest,
+} from "./ndi-output-timecode-source-add-output-request.js";
+import {
+  outputStatusAddOutputRequestSchema,
+  type OutputStatusAddOutputRequest,
+} from "./output-status-add-output-request.js";
+import { protocolVariantJazrpbSchema, type ProtocolVariantJazrpb } from "./protocol-variant-jazrpb.js";
+import {
+  routerIntegrationStateAddOutputRequestSchema,
+  type RouterIntegrationStateAddOutputRequest,
+} from "./router-integration-state-add-output-request.js";
+import { vpcInterfaceAttachmentSchema, type VpcInterfaceAttachment } from "./vpc-interface-attachment.js";
+
+export type AddOutputRequest = {
+  /**
+   * The range of IP addresses that should be allowed to initiate output requests to this flow.
+   * These IP addresses should be in the form of a Classless Inter-Domain Routing (CIDR) block; for
+   * example, 10.0.0.0/16.
+   */
+  cidrAllowList?: string[];
+  /**
+   * A description of the output. This description appears only on the Audit Manager console and
+   * will not be seen by the end user.
+   */
+  description?: string;
+  /** The IP address from which video will be sent to output destinations. */
+  destination?: string;
+  encryption?: Encryption;
+  /**
+   * The maximum latency in milliseconds. This parameter applies only to RIST-based and Zixi-based
+   * streams.
+   */
+  maxLatency?: number;
+  /**
+   * The media streams that are associated with the output, and the parameters for those
+   * associations.
+   */
+  mediaStreamOutputConfigurations?: MediaStreamOutputConfigurationRequest[];
+  /**
+   * The minimum latency in milliseconds for SRT-based streams. In streams that use the SRT
+   * protocol, this value that you set on your MediaConnect source or output represents the minimal
+   * potential latency of that connection. The latency of the stream is set to the highest number
+   * between the sender’s minimum latency and the receiver’s minimum latency.
+   */
+  minLatency?: number;
+  /** The name of the output. This value must be unique within the current flow. */
+  name?: string;
+  /** The port to use when content is distributed to this output. */
+  port?: number;
+  /**
+   * The protocol to use for the output. Elemental MediaConnect no longer supports the Fujitsu QoS
+   * protocol. This reference is maintained for legacy purposes only.
+   */
+  protocol?: ProtocolVariantJazrpb;
+  /** The remote ID for the Zixi-pull output stream. */
+  remoteId?: string;
+  /**
+   * The port that the flow uses to send outbound requests to initiate connection with the sender.
+   */
+  senderControlPort?: number;
+  /** The smoothing latency in milliseconds for RIST, RTP, and RTP-FEC streams. */
+  smoothingLatency?: number;
+  /**
+   * The stream ID that you want to use for this transport. This parameter applies only to Zixi and
+   * SRT caller-based streams.
+   */
+  streamId?: string;
+  vpcInterfaceAttachment?: VpcInterfaceAttachment;
+  /**
+   * An indication of whether the new output should be enabled or disabled as soon as it is created.
+   * If you don't specify the outputStatus field in your request, MediaConnect sets it to ENABLED.
+   */
+  outputStatus?: OutputStatusAddOutputRequest;
+  /** A quality setting for the NDI Speed HQ encoder. */
+  ndiSpeedHqQuality?: number;
+  /**
+   * A suffix for the name of the NDI® sender that the flow creates. If a custom name isn't
+   * specified, MediaConnect uses the output name.
+   */
+  ndiProgramName?: string;
+  /** The key-value pairs that can be used to tag and organize the output. */
+  outputTags?: Record<string, string>;
+  /** Indicates whether to enable or disable router integration when creating a new flow output. */
+  routerIntegrationState?: RouterIntegrationStateAddOutputRequest;
+  routerIntegrationTransitEncryption?: FlowTransitEncryption;
+  /**
+   * Controls how MediaConnect generates timecodes for NDI output frames. If you don't specify this
+   * field, MediaConnect uses EMBEDDED_TIMECODE. EMBEDDED_TIMECODE (default) - Preserves timecodes
+   * from the input transport stream. The timecodes must be embedded in the video stream as SEI
+   * timing messages. If no embedded timecode is detected, MediaConnect uses the UTC system time
+   * instead. UTC_SYSTEM_TIME - Generates timecodes based on the system clock time when each frame
+   * is sent.
+   */
+  ndiOutputTimecodeSource?: NdiOutputTimecodeSourceAddOutputRequest;
+  /**
+   * The audio reference level of the NDI receiver, in decibels relative to full scale (dBFS).
+   * Common values are -20 (NDI and SMPTE) and -18 (EBU). If you don't specify this field,
+   * MediaConnect uses -20.
+   */
+  ndiAudioReferenceLevel?: number;
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const addOutputRequestSchema: Schema<AddOutputRequest> = s.object<AddOutputRequest>(
+  {
+    cidrAllowList: s.optional(s.array(s.string())),
+    description: s.optional(s.string()),
+    destination: s.optional(s.string()),
+    encryption: s.optional(s.lazy(() => encryptionSchema)),
+    maxLatency: s.optional(s.int()),
+    mediaStreamOutputConfigurations: s.optional(
+      s.array(s.lazy(() => mediaStreamOutputConfigurationRequestSchema)),
+    ),
+    minLatency: s.optional(s.int()),
+    name: s.optional(s.string()),
+    port: s.optional(s.int()),
+    protocol: s.optional(s.lazy(() => protocolVariantJazrpbSchema)),
+    remoteId: s.optional(s.string()),
+    senderControlPort: s.optional(s.int()),
+    smoothingLatency: s.optional(s.int()),
+    streamId: s.optional(s.string()),
+    vpcInterfaceAttachment: s.optional(s.lazy(() => vpcInterfaceAttachmentSchema)),
+    outputStatus: s.optional(s.lazy(() => outputStatusAddOutputRequestSchema)),
+    ndiSpeedHqQuality: s.optional(s.int()),
+    ndiProgramName: s.optional(s.string()),
+    outputTags: s.optional(s.record(s.string(), s.string())),
+    routerIntegrationState: s.optional(s.lazy(() => routerIntegrationStateAddOutputRequestSchema)),
+    routerIntegrationTransitEncryption: s.optional(s.lazy(() => flowTransitEncryptionSchema)),
+    ndiOutputTimecodeSource: s.optional(s.lazy(() => ndiOutputTimecodeSourceAddOutputRequestSchema)),
+    ndiAudioReferenceLevel: s.optional(s.int()),
+    _keysMap: {
+      cidrAllowList: "CidrAllowList",
+      description: "Description",
+      destination: "Destination",
+      encryption: "Encryption",
+      maxLatency: "MaxLatency",
+      mediaStreamOutputConfigurations: "MediaStreamOutputConfigurations",
+      minLatency: "MinLatency",
+      name: "Name",
+      port: "Port",
+      protocol: "Protocol",
+      remoteId: "RemoteId",
+      senderControlPort: "SenderControlPort",
+      smoothingLatency: "SmoothingLatency",
+      streamId: "StreamId",
+      vpcInterfaceAttachment: "VpcInterfaceAttachment",
+      outputStatus: "OutputStatus",
+      ndiSpeedHqQuality: "NdiSpeedHqQuality",
+      ndiProgramName: "NdiProgramName",
+      outputTags: "OutputTags",
+      routerIntegrationState: "RouterIntegrationState",
+      routerIntegrationTransitEncryption: "RouterIntegrationTransitEncryption",
+      ndiOutputTimecodeSource: "NdiOutputTimecodeSource",
+      ndiAudioReferenceLevel: "NdiAudioReferenceLevel",
+    },
+  },
+  { additionalProperties: s.json() },
+);

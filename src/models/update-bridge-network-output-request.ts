@@ -1,0 +1,40 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { protocolSchema, type Protocol } from "./protocol.js";
+
+export type UpdateBridgeNetworkOutputRequest = {
+  /** The network output IP Address. */
+  ipAddress?: string;
+  /** The network output's gateway network name. */
+  networkName?: string;
+  /** The network output port. */
+  port?: number;
+  /**
+   * The network output protocol. Elemental MediaConnect no longer supports the Fujitsu QoS
+   * protocol. This reference is maintained for legacy purposes only.
+   */
+  protocol?: Protocol;
+  /** The network output TTL. */
+  ttl?: number;
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const updateBridgeNetworkOutputRequestSchema: Schema<UpdateBridgeNetworkOutputRequest> =
+  s.object<UpdateBridgeNetworkOutputRequest>(
+    {
+      ipAddress: s.optional(s.string()),
+      networkName: s.optional(s.string()),
+      port: s.optional(s.int()),
+      protocol: s.optional(s.lazy(() => protocolSchema)),
+      ttl: s.optional(s.int()),
+      _keysMap: {
+        ipAddress: "IpAddress",
+        networkName: "NetworkName",
+        port: "Port",
+        protocol: "Protocol",
+        ttl: "Ttl",
+      },
+    },
+    { additionalProperties: s.json() },
+  );
